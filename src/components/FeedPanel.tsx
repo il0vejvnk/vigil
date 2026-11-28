@@ -21,13 +21,15 @@ import type {
 import { CATEGORY_META } from '../types';
 import { relativeTime } from '../lib/format';
 import { useClock } from '../hooks/useEvents';
+import type { CyberVectorFilter } from '../lib/cyber';
+import { classifyCyber, getCyberVectorMeta } from '../lib/cyber';
 import { Sitrep } from './Sitrep';
 import { SourcesPanel } from './SourcesPanel';
 
 interface FeedPanelProps {
   events: OsintEvent[];
-  scopeCount: number;
   category: CategoryFilter;
+  cyberVector: CyberVectorFilter;
   region: string;
   query: string;
   setQuery: (value: string) => void;
@@ -50,6 +52,7 @@ function FeedCard({
   index: number;
   onOpen: (event: OsintEvent) => void;
 }) {
+  const vector = event.category === 'cyber' ? getCyberVectorMeta(classifyCyber(event)) : null;
   return (
     <button
       type="button"
@@ -62,6 +65,12 @@ function FeedCard({
         <span className={`category-badge ${event.category}`}>
           {CATEGORY_META[event.category].short}
         </span>
+        {vector ? (
+          <span className={`feed-vector-tag vector-${vector.id}`} title={vector.label}>
+            <i />
+            {vector.short}
+          </span>
+        ) : null}
         <span className="feed-source">{event.source.name}</span>
         <span className="feed-time">{relativeTime(event.publishedAt)}</span>
       </span>
@@ -112,8 +121,8 @@ function Countdown({ target }: { target: string | undefined }) {
 
 export function FeedPanel({
   events,
-  scopeCount,
   category,
+  cyberVector,
   region,
   query,
   setQuery,
@@ -145,10 +154,13 @@ export function FeedPanel({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const categoryLabel = useMemo(
-    () => (category === 'all' ? 'All signals' : CATEGORY_META[category].label),
-    [category],
-  );
+  const categoryLabel = useMemo(() => {
+    if (category === 'all') return 'All signals';
+    if (category === 'cyber' && cyberVector !== 'all') {
+      return `Cyber · ${getCyberVectorMeta(cyberVector).label}`;
+    }
+    return CATEGORY_META[category].label;
+  }, [category, cyberVector]);
 
   return (
     <aside className="rail" aria-label="Intelligence stream">
@@ -171,7 +183,7 @@ export function FeedPanel({
           <div>
             <h2>Signal desk</h2>
             <p>
-              {scopeCount} intercepts · {region === 'all' ? 'global scope' : region}
+              {events.length} intercepts · {region === 'all' ? 'global scope' : region}
             </p>
           </div>
           <span className="rail-scope-chip">{categoryLabel}</span>

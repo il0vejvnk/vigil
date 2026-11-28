@@ -17,6 +17,8 @@ import { Ticker } from './components/Ticker';
 import { MetricCard } from './components/MetricCard';
 import { Logo } from './components/Logo';
 import type { CategoryFilter, MainCategory, OsintEvent } from './types';
+import type { CyberVectorFilter } from './lib/cyber';
+import { classifyCyber } from './lib/cyber';
 import { utcClock, utcDate, percent } from './lib/format';
 
 function matchesQuery(event: OsintEvent, query: string) {
@@ -50,6 +52,7 @@ function TopbarClock() {
 export default function App() {
   const { data, loading, refreshing, error, refresh } = useEvents();
   const [category, setCategory] = useState<CategoryFilter>('all');
+  const [cyberVector, setCyberVector] = useState<CyberVectorFilter>('all');
   const [region, setRegion] = useState('all');
   const [query, setQuery] = useState('');
   const [mapSelection, setMapSelection] = useState<OsintEvent | null>(null);
@@ -64,10 +67,18 @@ export default function App() {
     });
   }, [data, query, region]);
 
-  const filteredEvents = useMemo(
-    () => (category === 'all' ? scopeEvents : scopeEvents.filter((event) => event.category === category)),
-    [scopeEvents, category],
-  );
+  const filteredEvents = useMemo(() => {
+    const categoryScoped =
+      category === 'all' ? scopeEvents : scopeEvents.filter((event) => event.category === category);
+    if (category === 'cyber' && cyberVector !== 'all') {
+      return categoryScoped.filter((event) => classifyCyber(event) === cyberVector);
+    }
+    return categoryScoped;
+  }, [scopeEvents, category, cyberVector]);
+
+  useEffect(() => {
+    if (category !== 'cyber') setCyberVector('all');
+  }, [category]);
 
   const locatedEvents = useMemo(
     () => filteredEvents.filter((event) => event.location),
@@ -254,14 +265,17 @@ export default function App() {
 
           <MapPanel
             events={scopeEvents}
+            visibleEvents={filteredEvents}
             locatedEvents={locatedEvents}
             spaceEvents={data?.spaceEvents ?? []}
             totalCount={filteredEvents.length}
             category={category}
+            cyberVector={cyberVector}
             region={region}
             query={query}
             selected={mapSelection}
             onCategoryChange={setCategory}
+            onCyberVectorChange={setCyberVector}
             onRegionChange={setRegion}
             onSelect={setMapSelection}
             onOpen={setActiveEvent}
@@ -270,7 +284,6 @@ export default function App() {
 
         <FeedPanel
           events={filteredEvents}
-          scopeCount={scopeEvents.length}
           category={category}
           region={region}
           query={query}
@@ -284,7 +297,9 @@ export default function App() {
             setQuery('');
             setRegion('all');
             setCategory('all');
+            setCyberVector('all');
           }}
+          cyberVector={cyberVector}
           onOpen={setActiveEvent}
           data={data}
         />

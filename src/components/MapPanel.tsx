@@ -7,24 +7,31 @@ import {
   Layers3,
   MapPin,
   Maximize2,
+  Radar,
   Radio,
   X,
 } from 'lucide-react';
 import type { CategoryFilter, OsintEvent } from '../types';
 import { CATEGORY_META, MAIN_CATEGORIES, REGIONS } from '../types';
 import { relativeTime } from '../lib/format';
+import { classifyCyber, CYBER_VECTORS } from '../lib/cyber';
+import type { CyberVector, CyberVectorFilter } from '../lib/cyber';
 import { SpaceWatch } from './SpaceWatch';
+import { CyberHud } from './CyberHud';
 
 interface MapPanelProps {
   events: OsintEvent[];
+  visibleEvents: OsintEvent[];
   locatedEvents: OsintEvent[];
   spaceEvents: OsintEvent[];
   totalCount: number;
   category: CategoryFilter;
+  cyberVector: CyberVectorFilter;
   region: string;
   query: string;
   selected: OsintEvent | null;
   onCategoryChange: (category: CategoryFilter) => void;
+  onCyberVectorChange: (vector: CyberVectorFilter) => void;
   onRegionChange: (region: string) => void;
   onSelect: (event: OsintEvent | null) => void;
   onOpen: (event: OsintEvent) => void;
@@ -101,10 +108,12 @@ function MapHomeView({ token, region }: { token: number; region: string }) {
   return null;
 }
 
-function markerFor(event: OsintEvent, isSelected: boolean) {
+function markerFor(event: OsintEvent, isSelected: boolean, cyberMode: boolean) {
   const category = event.category;
+  const vectorClass =
+    cyberMode && category === 'cyber' ? `vector-${classifyCyber(event)}` : '';
   return L.divIcon({
-    className: `map-pin ${category} ${event.priority === 'high' ? 'is-priority' : ''} ${isSelected ? 'is-selected' : ''}`,
+    className: `map-pin ${category} ${vectorClass} ${event.priority === 'high' ? 'is-priority' : ''} ${isSelected ? 'is-selected' : ''}`,
     html: `<span class="map-pin-wave"></span><span class="map-pin-core"></span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
@@ -113,14 +122,17 @@ function markerFor(event: OsintEvent, isSelected: boolean) {
 
 export function MapPanel({
   events,
+  visibleEvents,
   locatedEvents,
   spaceEvents,
   totalCount,
   category,
+  cyberVector,
   region,
   query,
   selected,
   onCategoryChange,
+  onCyberVectorChange,
   onRegionChange,
   onSelect,
   onOpen,
@@ -152,15 +164,31 @@ export function MapPanel({
     return counts;
   }, [events]);
 
+  const isCyberMode = category === 'cyber';
+  const cyberEvents = useMemo(
+    () => events.filter((event) => event.category === 'cyber'),
+    [events],
+  );
+  const vectorCounts = useMemo(() => {
+    const counts = Object.fromEntries(
+      CYBER_VECTORS.map((vector) => [vector.id, 0]),
+    ) as Record<CyberVector, number>;
+    for (const event of cyberEvents) {
+      counts[classifyCyber(event)] += 1;
+    }
+    return counts;
+  }, [cyberEvents]);
+  const presentVectors = CYBER_VECTORS.filter((vector) => vectorCounts[vector.id] > 0);
+
   return (
     <section className="map-panel" aria-label="Global event map">
       <header className="map-toolbar">
         <div className="map-heading">
           <span className="eyebrow">
-            <Radio size={11} />
-            Operational picture
+            {isCyberMode ? <Radar size={11} /> : <Radio size={11} />}
+            {isCyberMode ? 'Cyber reporting layer' : 'Operational picture'}
           </span>
-          <h1>Global event map</h1>
+          <h1>{isCyberMode ? 'Cyber threat surface' : 'Global event map'}</h1>
         </div>
 
         <div className="map-controls">
@@ -212,7 +240,40 @@ export function MapPanel({
         </div>
       </header>
 
-      <div className={`map-stage ${mapReady ? 'is-ready' : ''}`}>
+      {isCyberMode ? (
+        <div className="cyber-filter-row">
+          <span className="cyber-filter-label">
+            <Radar size={12} />
+            THREAT VECTOR
+          </span>
+          <div className="cyber-filter-chips" role="group" aria-label="Filter cyber threat vector">
+            <button
+              type="button"
+              className={`vector-chip ${cyberVector === 'all' ? 'active' : ''}`}
+              aria-pressed={cyberVector === 'all'}
+              onClick={() => onCyberVectorChange('all')}
+            >
+              All <span>{cyberEvents.length}</span>
+            </button>
+            {presentVectors.map((vector) => (
+              <button
+                type="button"
+                key={vector.id}
+                className={`vector-chip vector-${vector.id} ${cyberVector === vector.id ? 'active' : ''}`}
+                aria-pressed={cyberVector === vector.id}
+                onClick={() => onCyberVectorChange(vector.id)}
+              >
+                <i style={{ background: vector.color }} />
+                {vector.short}
+                <span>{vectorCounts[vector.id]}</span>
+              </button>
+            ))}
+          </div>
+          <span className="cyber-filter-note">OSINT / REPORTING</span>
+        </div>
+      ) : null}
+
+      <div className={`map-stage ${mapReady ? 'is-ready' : ''} ${isCyberMode ? 'cyber-mode' : ''}`}>
         <MapContainer
           center={[20, 12]}
           zoom={2}
@@ -249,7 +310,7 @@ export function MapPanel({
               <Marker
                 key={event.id}
                 position={[event.location.lat, event.location.lon]}
-                icon={markerFor(event, isSelected)}
+                icon={markerFor(event, isSelected, isCyberMode)}
                 title={`${event.title} — ${event.location.label}`}
                 alt={`${CATEGORY_META[event.category].label} signal: ${event.title}`}
                 zIndexOffset={isSelected ? 1000 : event.priority === 'high' ? 400 : 0}
@@ -274,33 +335,47 @@ export function MapPanel({
         <div className="map-grid-overlay" aria-hidden="true" />
         <div className="map-vignette" aria-hidden="true" />
 
-        <div className="map-hud">
-          <div className="hud-title">
-            <Layers3 size={13} />
-            <span>Live signal layer</span>
-            <span className="hud-live">LIVE</span>
-          </div>
-          <div className="hud-stats">
-            <span>
-              <strong>{visiblePins.length}</strong> geolocated
-            </span>
-            <span>
-              <strong>{totalCount}</strong> in scope
-            </span>
-          </div>
-          <div className="hud-legend">
-            <span><i className="legend-geopolitical" /> Geopolitical</span>
-            <span><i className="legend-political" /> Political</span>
-            <span><i className="legend-cyber" /> Cyber</span>
-            <span><i className="legend-disaster" /> Natural hazard</span>
-            <span><i className="legend-priority" /> Priority</span>
-          </div>
-          {query ? (
-            <div className="hud-query">
-              FILTER <strong>“{query}”</strong>
+        {isCyberMode ? (
+          <>
+            <div className="cyber-tint" aria-hidden="true" />
+            <div className="cyber-radar-sweep" aria-hidden="true" />
+            <div className="cyber-scanline" aria-hidden="true" />
+            <CyberHud
+              visibleEvents={visibleEvents}
+              vectorCounts={vectorCounts}
+              visibleCount={totalCount}
+              activeVector={cyberVector}
+            />
+          </>
+        ) : (
+          <div className="map-hud">
+            <div className="hud-title">
+              <Layers3 size={13} />
+              <span>Live signal layer</span>
+              <span className="hud-live">LIVE</span>
             </div>
-          ) : null}
-        </div>
+            <div className="hud-stats">
+              <span>
+                <strong>{visiblePins.length}</strong> geolocated
+              </span>
+              <span>
+                <strong>{totalCount}</strong> in scope
+              </span>
+            </div>
+            <div className="hud-legend">
+              <span><i className="legend-geopolitical" /> Geopolitical</span>
+              <span><i className="legend-political" /> Political</span>
+              <span><i className="legend-cyber" /> Cyber</span>
+              <span><i className="legend-disaster" /> Natural hazard</span>
+              <span><i className="legend-priority" /> Priority</span>
+            </div>
+            {query ? (
+              <div className="hud-query">
+                FILTER <strong>“{query}”</strong>
+              </div>
+            ) : null}
+          </div>
+        )}
 
         <div className="map-coordinate-readout" aria-hidden="true">
           <Crosshair size={12} />

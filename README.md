@@ -8,12 +8,26 @@ A live open-source intelligence dashboard for geopolitical, political, cyber, an
 
 - **Live world map** — geolocated event pins colored by category, priority pulse rings, hover tooltips, event preview card, and a world-fitted view.
 - **Natural hazards layer** — live USGS earthquakes and NASA EONET wildfires/storms/volcanoes, plotted at exact coordinates with hazard tags and priority cues.
+- **Cyber threat surface** — one-click cyber map with threat-vector filters, vector-colored signals, and a reporting-density HUD.
 - **Unified signal desk** — 33 sources, de-duplicated and sorted newest-first, with category filters, region filters, full-text search, and priority cues.
 - **Orbital watch** — a compact off-world corner for NASA, SpaceNews, and Spaceflight Now headlines that do not belong on the globe.
 - **Automated situation report** — regional distribution, priority queue, watchlist term counts, hazard coverage, feed activity, and a short synthesized readout.
 - **Source health** — per-feed status, item counts, and fetch latency, with isolated failure handling.
 - **Resilient collection** — 3-minute server cache, on-disk last-good snapshot, stale-data labeling, and manual source refresh.
 - **No API keys** — direct RSS/JSON collection, Leaflet map, Esri dark basemap, and local fonts.
+
+## Cyber threat surface
+
+Select `CYB` in the map filters or click the **Cyber alerts** metric to switch the map into a cyber-focused view. It adds:
+
+- a threat-vector filter bar (ransomware, nation-state/APT, data breach, vulnerability, malware, supply chain, DDoS, phishing)
+- vector-colored map pins and feed tags
+- a cyber HUD with reporting density, mapped signals, priority count, and vector distribution
+- a live radar-sweep treatment and an explicit reporting-layer label
+
+![Cyber threat surface](docs/cyber-preview.jpg)
+
+This is **open-source reporting density, not endpoint telemetry**. A Kaspersky-style live detection map needs access to licensed sensor telemetry; VIGIL intentionally does not invent attack paths or fake location data. Cyber events are mapped only when a report names a place.
 
 ## Quick start
 

@@ -23,6 +23,8 @@
   --disaster-soft: rgba(255, 122, 69, 0.12);
   --space: #b79cff;
   --space-soft: rgba(183, 156, 255, 0.12);
+  --cyber-accent: #6bdcff;
+  --cyber-soft: rgba(107, 220, 255, 0.12);
   --green: #63e6aa;
   --green-soft: rgba(99, 230, 170, 0.12);
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -732,6 +734,111 @@ button {
   border-color: var(--border-bright);
 }
 
+.cyber-filter-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 37px;
+  padding: 5px 12px 5px 15px;
+  border-bottom: 1px solid var(--border);
+  background:
+    linear-gradient(90deg, rgba(107, 220, 255, 0.045), transparent 46%),
+    rgba(7, 13, 16, 0.72);
+  overflow: hidden;
+}
+
+.cyber-filter-label {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 6.5px;
+  letter-spacing: 0.1em;
+  color: var(--cyber-accent);
+  white-space: nowrap;
+}
+
+.cyber-filter-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cyber-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.vector-chip {
+  --vector: var(--muted);
+  height: 26px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: rgba(4, 9, 12, 0.4);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+
+.vector-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.vector-chip span {
+  color: var(--muted-dim);
+  font-size: 6.5px;
+}
+
+.vector-chip:hover {
+  color: var(--text-dim);
+  border-color: var(--border-bright);
+}
+
+.vector-chip.active {
+  color: var(--vector);
+  border-color: color-mix(in srgb, var(--vector) 48%, transparent);
+  background: color-mix(in srgb, var(--vector) 8%, rgba(4, 9, 12, 0.6));
+}
+
+.vector-chip.active span {
+  color: var(--vector);
+}
+
+.vector-ransomware { --vector: #ff5f72; }
+.vector-apt { --vector: #b79cff; }
+.vector-supply-chain { --vector: #71e0c0; }
+.vector-breach { --vector: #ffb454; }
+.vector-vulnerability { --vector: #66b7ff; }
+.vector-malware { --vector: #ff7a45; }
+.vector-ddos { --vector: #ffd166; }
+.vector-phishing { --vector: #9be15d; }
+.vector-other { --vector: #89979f; }
+
+.cyber-filter-note {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  color: rgba(107, 220, 255, 0.5);
+  white-space: nowrap;
+}
+
 .map-stage {
   position: relative;
   flex: 1 1 auto;
@@ -787,6 +894,79 @@ button {
     linear-gradient(0deg, rgba(4, 8, 10, 0.55), transparent 18%, transparent 88%, rgba(4, 8, 10, 0.45));
 }
 
+.cyber-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 435;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 52% 46%, rgba(48, 183, 216, 0.12), transparent 56%),
+    linear-gradient(180deg, rgba(13, 55, 68, 0.12), transparent 42%, rgba(5, 22, 28, 0.18));
+  mix-blend-mode: screen;
+  animation: cyberBreathe 9s ease-in-out infinite;
+}
+
+.cyber-radar-sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 436;
+  width: 130%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(107, 220, 255, 0.02) 40deg,
+    rgba(107, 220, 255, 0.16) 65deg,
+    rgba(107, 220, 255, 0.26) 72deg,
+    transparent 80deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%);
+  animation: radarSweep 12s linear infinite;
+  mask-image: radial-gradient(circle, transparent 10%, black 35%, transparent 74%);
+  opacity: 0.65;
+}
+
+.cyber-scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: -25%;
+  z-index: 437;
+  height: 26%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(107, 220, 255, 0.025) 38%,
+    rgba(107, 220, 255, 0.09) 72%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: cyberScan 9s linear infinite;
+}
+
+.map-stage.cyber-mode .map-grid-overlay {
+  background-image:
+    linear-gradient(rgba(107, 220, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 220, 255, 0.055) 1px, transparent 1px);
+  background-size: 8.333% 20%;
+  opacity: 0.8;
+}
+
+.map-stage.cyber-mode .map-vignette {
+  background:
+    linear-gradient(90deg, rgba(2, 8, 10, 0.5), transparent 14%, transparent 86%, rgba(2, 8, 10, 0.55)),
+    linear-gradient(0deg, rgba(3, 13, 16, 0.66), transparent 22%, transparent 84%, rgba(3, 13, 16, 0.55));
+}
+
+.map-stage.cyber-mode .leaflet-tile-pane {
+  filter: saturate(0.9) brightness(0.9) contrast(1.1);
+}
+
 .map-pin {
   position: absolute !important;
   display: grid !important;
@@ -798,6 +978,16 @@ button {
 .map-pin.political { --pin: var(--blue); }
 .map-pin.cyber { --pin: var(--red); }
 .map-pin.disaster { --pin: var(--disaster); }
+
+.map-pin.vector-ransomware { --pin: #ff5f72; }
+.map-pin.vector-apt { --pin: #b79cff; }
+.map-pin.vector-supply-chain { --pin: #71e0c0; }
+.map-pin.vector-breach { --pin: #ffb454; }
+.map-pin.vector-vulnerability { --pin: #66b7ff; }
+.map-pin.vector-malware { --pin: #ff7a45; }
+.map-pin.vector-ddos { --pin: #ffd166; }
+.map-pin.vector-phishing { --pin: #9be15d; }
+.map-pin.vector-other { --pin: #89979f; }
 
 .map-pin-wave {
   position: absolute;
@@ -1085,6 +1275,123 @@ button {
 .hud-query strong {
   color: var(--acid);
   font-weight: 400;
+}
+
+.cyber-hud {
+  width: 266px;
+  border-color: rgba(107, 220, 255, 0.26);
+  background:
+    radial-gradient(circle at 15% 8%, rgba(107, 220, 255, 0.09), transparent 34%),
+    rgba(6, 13, 17, 0.92);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34);
+}
+
+.cyber-hud .hud-title {
+  border-bottom-color: rgba(107, 220, 255, 0.13);
+}
+
+.cyber-hud .hud-title svg,
+.cyber-hud .hud-live {
+  color: var(--cyber-accent);
+}
+
+.cyber-hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(107, 220, 255, 0.1);
+  font-family: var(--mono);
+  font-size: 6.5px;
+  color: var(--muted);
+}
+
+.cyber-hud-stats strong {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.cyber-vector-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+}
+
+.cyber-vector-row {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) 17px;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 6.3px;
+  color: var(--muted);
+}
+
+.cyber-vector-row.is-active .cyber-vector-label {
+  color: var(--text);
+}
+
+.cyber-vector-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cyber-vector-label i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cyber-vector-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.045);
+  overflow: hidden;
+}
+
+.cyber-vector-track span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.cyber-vector-row b {
+  color: var(--text-dim);
+  font-size: 6.5px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.cyber-hud-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(107, 220, 255, 0.1);
+  font-family: var(--mono);
+  font-size: 5.5px;
+  letter-spacing: 0.055em;
+  color: var(--muted-dim);
+  text-transform: uppercase;
+}
+
+.cyber-hud-note span {
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cyber-accent);
+  box-shadow: 0 0 7px rgba(107, 220, 255, 0.7);
 }
 
 .map-coordinate-readout {
@@ -1738,6 +2045,30 @@ button {
 .category-badge.cyber { color: var(--red); }
 .category-badge.disaster { color: var(--disaster); }
 .category-badge.space { color: var(--space); }
+
+.feed-vector-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--vector) 28%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--vector) 6%, transparent);
+  color: var(--vector);
+  font-family: var(--mono);
+  font-size: 5.8px;
+  letter-spacing: 0.035em;
+}
+
+.feed-vector-tag i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--vector);
+  flex-shrink: 0;
+}
 
 .feed-source {
   min-width: 0;
@@ -3196,6 +3527,21 @@ button {
   100% { transform: scale(1.65); opacity: 0; }
 }
 
+@keyframes cyberBreathe {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes radarSweep {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes cyberScan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(520%); }
+}
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -3277,6 +3623,10 @@ button {
     display: none;
   }
 
+  .vector-chip span {
+    display: none;
+  }
+
   .map-heading h1 {
     font-size: 15px;
   }
@@ -3329,6 +3679,10 @@ button {
   }
 
   .filter-chip span {
+    display: inline;
+  }
+
+  .vector-chip span {
     display: inline;
   }
 
@@ -3463,8 +3817,52 @@ button {
     display: none;
   }
 
+  .vector-chip span {
+    display: none;
+  }
+
   .region-select select {
     width: 102px;
+  }
+
+  .cyber-filter-row {
+    gap: 6px;
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+
+  .cyber-filter-label,
+  .cyber-filter-note {
+    display: none;
+  }
+
+  .vector-chip {
+    height: 24px;
+    padding: 0 5px;
+    font-size: 6.5px;
+  }
+
+  .cyber-hud {
+    width: 218px;
+    padding: 8px 9px;
+  }
+
+  .cyber-hud-stats {
+    gap: 7px;
+    font-size: 5.8px;
+  }
+
+  .cyber-hud-stats strong {
+    font-size: 9px;
+  }
+
+  .cyber-vector-row {
+    grid-template-columns: 79px minmax(0, 1fr) 15px;
+    font-size: 5.8px;
+  }
+
+  .map-stage.cyber-mode .space-watch {
+    display: none;
   }
 
   .space-watch {
